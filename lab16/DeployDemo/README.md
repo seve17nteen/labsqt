@@ -54,7 +54,22 @@ sh scripts/deploy-linux.sh build-release/DeployDemo
 
 *Рисунок 3. Проверка самодостаточного пакета на Ubuntu.*
 
-Пакет использует системную графическую библиотеку OpenGL. В минимальной установке Ubuntu под WSL запуск остановился на отсутствии `libOpenGL.so.0`.
+### Проверка AppImage в WSL
+
+В Ubuntu 26.04.1 LTS под WSL первоначальный запуск остановился из-за отсутствия `libOpenGL.so.0`. Установил пакет `libopengl0` версии `1.7.0-3` и повторил запуск через WSLg с платформенным плагином XCB. [Пакет Ubuntu](https://packages.ubuntu.com/resolute/libopengl0)
+
+```sh
+sudo apt install libopengl0
+cd /mnt/c/labsqt/lab16/DeployDemo/dist/linux
+APPIMAGE_EXTRACT_AND_RUN=1 QT_QPA_PLATFORM=xcb \
+  ./DeployDemo-Linux-x86_64.AppImage --screenshot wsl.png
+```
+
+Проверка завершилась с кодом 0. Пробный запрос SQLite вернул две строки, поддержка TLS определилась, встроенный значок и текст загрузились.
+
+[![Диагностика AppImage в Ubuntu под WSL](screenshots/wsl.png)](screenshots/wsl.png)
+
+*Рисунок 4. Диагностика AppImage в WSL после установки OpenGL.*
 
 [Сборка Linux и артефакт AppImage](https://github.com/seve17nteen/labsqt/actions/runs/48663474963)
 
