@@ -1,0 +1,16 @@
+cmake_minimum_required(VERSION 3.21)
+project(PlatformDemo VERSION 1.0 LANGUAGES CXX)
+
+find_package(Qt6 6.5 REQUIRED COMPONENTS Widgets Svg)
+qt_standard_project_setup()
+qt_add_resources(platform_resources resources.qrc)
+qt_add_executable(PlatformDemo main.cpp mainwindow.cpp mainwindow.h
+    platformservices.cpp platformservices.h ${platform_resources})
+target_compile_features(PlatformDemo PRIVATE cxx_std_17)
+target_link_libraries(PlatformDemo PRIVATE Qt6::Widgets Qt6::Svg)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(Qt6 6.5 REQUIRED COMPONENTS DBus)
+    target_compile_definitions(PlatformDemo PRIVATE USE_DBUS_NOTIFICATIONS)
+    target_link_libraries(PlatformDemo PRIVATE Qt6::DBus)
+endif()
+set_target_properties(PlatformDemo PROPERTIES WIN32_EXECUTABLE TRUE)

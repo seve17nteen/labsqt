@@ -1,0 +1,5 @@
+Makefile*
+.qmake.stash
+build*/
+dist/
+platform_report.txt
