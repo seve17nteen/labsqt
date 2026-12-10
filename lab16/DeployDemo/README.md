@@ -48,6 +48,16 @@ sh scripts/deploy-linux.sh build-release/DeployDemo
 
 *Рисунок 2. Проверка Linux-сборки в GitHub Actions.*
 
+Из той же сборки подготовлен `DeployDemo-Linux-x86_64.AppImage`. Его успешно запустили после отключения установленного комплекта Qt со сброшенными путями библиотек и плагинов. На снимке видно, что программа нашла SQLite и ресурсы внутри распакованного AppImage.
+
+[![Диагностика из переносимого AppImage](screenshots/linux-appimage.png)](screenshots/linux-appimage.png)
+
+*Рисунок 3. Проверка самодостаточного пакета на Ubuntu.*
+
+Пакет использует системную графическую библиотеку OpenGL. В минимальной установке Ubuntu под WSL запуск остановился на отсутствии `libOpenGL.so.0`.
+
+[Сборка Linux и артефакт AppImage](https://github.com/seve17nteen/labsqt/actions/runs/48663474963)
+
 ## Контрольные вопросы
 
 1. **Как подготовить командную строку?** Добавить пути Qt, компилятора, CMake и Ninja в `PATH`, затем проверить версии команд.
