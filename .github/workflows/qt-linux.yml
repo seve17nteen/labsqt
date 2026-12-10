@@ -1,0 +1,46 @@
+name: Linux Qt laboratory verification
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'lab16/**'
+      - 'lab17/**'
+      - '.github/workflows/qt-linux.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libxcb-cursor0 libgl1 libxkbcommon-x11-0 xvfb xauth fonts-dejavu-core
+          python3 -m venv "$RUNNER_TEMP/qt-tools"
+          "$RUNNER_TEMP/qt-tools/bin/pip" install aqtinstall
+          "$RUNNER_TEMP/qt-tools/bin/aqt" install-qt linux desktop 6.8.3 linux_gcc_64 -O "$RUNNER_TEMP/qt"
+          echo "CMAKE_PREFIX_PATH=$RUNNER_TEMP/qt/6.8.3/gcc_64" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/qt/6.8.3/gcc_64/bin" >> "$GITHUB_PATH"
+      - name: Build and verify DeployDemo
+        run: |
+          cmake -S lab16/DeployDemo -B build-deploy -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-deploy
+          mkdir -p evidence
+          xvfb-run -a ./build-deploy/DeployDemo --screenshot "$PWD/evidence/lab16-linux.png"
+      - name: Build and verify PlatformDemo
+        if: ${{ hashFiles('lab17/PlatformDemo/CMakeLists.txt') != '' }}
+        run: |
+          cmake -S lab17/PlatformDemo -B build-platform -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-platform
+          xvfb-run -a ./build-platform/PlatformDemo --screenshot "$PWD/evidence/lab17-linux.png"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-qt-screenshots
+          path: evidence/*.png
+          if-no-files-found: error
+
