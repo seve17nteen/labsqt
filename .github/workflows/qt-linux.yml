@@ -62,11 +62,21 @@ jobs:
           export PATH="$RUNNER_TEMP/deploy-tools:$PATH"
           export QMAKE="$CMAKE_PREFIX_PATH/bin/qmake"
           export EXTRA_PLATFORM_PLUGINS=libqoffscreen.so
+          # DeployDemo uses only SQLite. Keep unrelated vendor drivers out of the bundle.
+          mkdir -p "$RUNNER_TEMP/unused-sql-drivers"
+          for driver in "$CMAKE_PREFIX_PATH"/plugins/sqldrivers/libqsql*.so; do
+            if [ -f "$driver" ] && [ "${driver##*/}" != libqsqlite.so ]; then
+              mv "$driver" "$RUNNER_TEMP/unused-sql-drivers/"
+            fi
+          done
           sh lab16/DeployDemo/scripts/deploy-linux.sh build-deploy/DeployDemo
           image=$(find lab16/DeployDemo/dist -maxdepth 1 -name '*.AppImage' -print -quit)
           test -n "$image"
           mv "$image" evidence/DeployDemo-Linux-x86_64.AppImage
-          APPIMAGE_EXTRACT_AND_RUN=1 QT_QPA_PLATFORM=offscreen evidence/DeployDemo-Linux-x86_64.AppImage --screenshot "$PWD/evidence/lab16-linux-appimage.png"
+          mv "$CMAKE_PREFIX_PATH" "$CMAKE_PREFIX_PATH.unavailable"
+          env -u QT_PLUGIN_PATH -u QT_QPA_PLATFORM_PLUGIN_PATH -u LD_LIBRARY_PATH \
+            PATH=/usr/bin:/bin APPIMAGE_EXTRACT_AND_RUN=1 QT_QPA_PLATFORM=offscreen \
+            evidence/DeployDemo-Linux-x86_64.AppImage --screenshot "$PWD/evidence/lab16-linux-appimage.png"
       - uses: actions/upload-artifact@v4
         with:
           name: deploydemo-linux-appimage
