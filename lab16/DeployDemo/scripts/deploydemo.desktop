@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=DeployDemo
+Exec=DeployDemo
+Icon=app
+Categories=Utility;
+Terminal=false
