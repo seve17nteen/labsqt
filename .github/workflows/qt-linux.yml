@@ -20,7 +20,7 @@ jobs:
       - name: Install build dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends libxcb-cursor0 libgl-dev libopengl-dev libxkbcommon-x11-0 xvfb xauth fonts-dejavu-core
+          sudo apt-get install -y --no-install-recommends libxcb-cursor0 libgl-dev libopengl-dev libegl1 libegl-dev libegl-mesa0 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-icccm4 libxcb-xinerama0 libxkbcommon-x11-0 xvfb xauth fonts-dejavu-core
           python3 -m venv "$RUNNER_TEMP/qt-tools"
           "$RUNNER_TEMP/qt-tools/bin/pip" install aqtinstall
           "$RUNNER_TEMP/qt-tools/bin/aqt" install-qt linux desktop 6.8.3 linux_gcc_64 -O "$RUNNER_TEMP/qt"
