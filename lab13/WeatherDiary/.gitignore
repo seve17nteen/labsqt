@@ -1,0 +1,5 @@
+Makefile*
+.qmake.stash
+cache/
+diary.json
+*.ini
